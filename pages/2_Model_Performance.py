@@ -1,12 +1,14 @@
 
 import streamlit as st
-import pandas as pd
-import plotly.express as px
 
 from src.utils import setup_page, page_header, render_disclaimer
 
 setup_page("Model Performance", "📊")
-page_header("Model Performance", "YOLOv8-Nano evaluation on the test dataset.")
+
+page_header(
+    "Model Performance",
+    "Image-level evaluation • Historical baseline"
+)
 
 st.markdown("""
 <style>
@@ -14,75 +16,76 @@ st.markdown("""
     background: white;
     border: 1px solid #dce5f0;
     border-radius: 12px;
-    padding: 18px;
-    margin-bottom: 12px;
+    padding: 22px;
+    min-height: 155px;
+    margin-bottom: 14px;
 }
-.metric-label { color: #52647a; font-size: 14px; }
-.metric-value { color: #0875d1; font-size: 28px; font-weight: 700; }
+
+.metric-label {
+    color: #52647a;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.metric-value {
+    color: #0875d1;
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.metric-description {
+    color: #52647a;
+    font-size: 12px;
+    line-height: 1.5;
+}
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown("### Overall Performance")
+st.markdown("### Image-Level Evaluation Metrics")
 
 metrics = [
-    ("Precision", "32.0%"),
-    ("Recall", "28.1%"),
-    ("mAP@50", "20.5%"),
-    ("mAP@50-95", "5.6%"),
-    ("Test Images", "621"),
-    ("Ground Truth Boxes", "347")
+    (
+        "Accuracy",
+        "77.13%",
+        "Proportion of images correctly classified as positive or negative."
+    ),
+    (
+        "Precision",
+        "75.92%",
+        "Of images predicted positive, the proportion that were truly positive."
+    ),
+    (
+        "Recall / Sensitivity",
+        "76.43%",
+        "Of truly positive images, the proportion correctly identified."
+    ),
+    (
+        "F1-score",
+        "76.17%",
+        "Harmonic mean of image-level precision and recall."
+    )
 ]
 
-cols = st.columns(3)
+cols = st.columns(2)
 
-for i, (label, value) in enumerate(metrics):
-    with cols[i % 3]:
+for i, (label, value, description) in enumerate(metrics):
+    with cols[i % 2]:
         st.markdown(f"""
         <div class="metric-card">
             <div class="metric-label">{label}</div>
             <div class="metric-value">{value}</div>
+            <div class="metric-description">{description}</div>
         </div>
         """, unsafe_allow_html=True)
 
-st.caption("Evaluation: confidence=0.001 | IoU=0.60 | Image size=640")
-
-st.markdown("### Class-wise Detection Performance")
-
-df = pd.DataFrame({
-    "Class": [
-        "Elbow", "Fingers", "Forearm",
-        "Humerus", "Shoulder", "Wrist"
-    ],
-    "mAP@50 (%)": [7.93, 12.7, 31.8, 31.4, 15.3, 24.2]
-})
-
-fig = px.bar(
-    df,
-    x="Class",
-    y="mAP@50 (%)",
-    text="mAP@50 (%)",
-    title="Class-wise mAP@50"
+st.caption(
+    "Provenance: These image-level figures are from a historical "
+    "8,296-image evaluation run, not verified for the current "
+    "4,148-image six-class dataset. Separate historical detection "
+    "metrics: precision 23.23%, recall 21.95%, "
+    "mAP@50 15.43%, mAP@50–95 4.56%."
 )
-
-fig.update_traces(
-    textfont_color="#17324d",
-    textposition="outside"
-)
-
-fig.update_layout(
-    font=dict(color="#17324d", size=13),
-    title_font_color="#17324d",
-    plot_bgcolor="white",
-    paper_bgcolor="white",
-    yaxis=dict(
-        range=[0, 40],
-        title_font_color="#17324d",
-        tickfont_color="#17324d"
-    ),
-    xaxis=dict(tickfont_color="#17324d")
-)
-
-st.plotly_chart(fig, width="stretch")
 
 st.info(
     "This is an experimental research prototype. "

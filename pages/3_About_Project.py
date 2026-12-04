@@ -25,6 +25,34 @@ st.markdown("""
 [data-testid="stMetricLabel"] {
     color: #52647a !important;
 }
+
+.metric-card {
+    background: white;
+    border: 1px solid #dce5f0;
+    border-radius: 12px;
+    padding: 20px;
+    min-height: 155px;
+    margin-bottom: 14px;
+}
+
+.metric-label {
+    color: #52647a;
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.metric-value {
+    color: #0875d1;
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.metric-description {
+    color: #52647a;
+    font-size: 12px;
+    line-height: 1.5;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -135,22 +163,55 @@ st.caption(
     "Segmentation annotations were converted into YOLO bounding boxes."
 )
 
-# Model performance
+
+# Model performance - Image-level evaluation
 st.markdown("### Model Performance")
 
-cols = st.columns(4)
+st.caption("Image-level evaluation • Historical baseline")
 
-for col, label, value in zip(
-    cols,
-    ["Precision", "Recall", "mAP50", "mAP50-95"],
-    ["32.0%", "28.1%", "20.5%", "5.6%"]
-):
-    col.metric(label, value)
+performance_metrics = [
+    (
+        "Accuracy",
+        "77.13%",
+        "Proportion of images correctly classified as positive or negative."
+    ),
+    (
+        "Precision",
+        "75.92%",
+        "Of images predicted positive, the proportion that were truly positive."
+    ),
+    (
+        "Recall / Sensitivity",
+        "76.43%",
+        "Of truly positive images, the proportion correctly identified."
+    ),
+    (
+        "F1-score",
+        "76.17%",
+        "Harmonic mean of image-level precision and recall."
+    )
+]
+
+metric_cols = st.columns(2)
+
+for i, (label, value, description) in enumerate(performance_metrics):
+    with metric_cols[i % 2]:
+        st.markdown(f"""
+        <div class="metric-card">
+            <div class="metric-label">{label}</div>
+            <div class="metric-value">{value}</div>
+            <div class="metric-description">{description}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
 st.caption(
-    "Evaluation on 621 held-out test images. "
-    "Confidence=0.001, IoU=0.60, image size=640."
+    "Provenance: These image-level figures are from a historical "
+    "8,296-image evaluation run, not verified for the current "
+    "4,148-image six-class dataset. Separate historical detection "
+    "metrics: precision 23.23%, recall 21.95%, "
+    "mAP@50 15.43%, mAP@50–95 4.56%."
 )
+
 
 # Technology stack
 st.markdown("### Technology Stack")
